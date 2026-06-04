@@ -1,0 +1,62 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "shopgraph.fullname" . }}-api
+  namespace: {{ .Values.global.namespace }}
+spec:
+  replicas: {{ .Values.replicaCount }}
+  selector:
+    matchLabels:
+      app: shopgraph-api
+  template:
+    metadata:
+      labels:
+        app: shopgraph-api
+    spec:
+      containers:
+        - name: recommendation-api
+          image: "{{ .Values.recommendationApi.image.repository }}:{{ .Values.recommendationApi.image.tag }}"
+          ports:
+            - containerPort: 80
+          envFrom:
+            - configMapRef:
+                name: {{ include "shopgraph.fullname" . }}-config
+          env:
+            - name: ConnectionStrings__Postgres
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.postgresql.auth.existingSecret | quote }}
+                  key: {{ .Values.postgresql.auth.connectionStringSecretKey | quote }}
+            - name: Redis__Host
+              value: {{ .Values.redis.host | quote }}
+            - name: Redis__Port
+              value: {{ .Values.redis.port | quote }}
+            - name: MLflow__TrackingUri
+              value: {{ .Values.mlflow.trackingUri | quote }}
+            - name: Elasticsearch__Url
+              value: {{ .Values.elasticsearch.url | quote }}
+          resources:
+            {{- toYaml .Values.recommendationApi.resources | nindent 12 }}
+          livenessProbe:
+            httpGet:
+              path: /health/live
+              port: 80
+            initialDelaySeconds: 30
+          readinessProbe:
+            httpGet:
+              path: /health/ready
+              port: 80
+            initialDelaySeconds: 15
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "shopgraph.fullname" . }}-api
+  namespace: {{ .Values.global.namespace }}
+spec:
+  type: {{ .Values.recommendationApi.service.type }}
+  ports:
+    - port: {{ .Values.recommendationApi.service.port }}
+      targetPort: 80
+  selector:
+    app: shopgraph-api

@@ -1,0 +1,21 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: shopgraph
+  labels:
+    app: shopgraph
+    author: nitin-reddy-bommidi
+---
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: shopgraph-api
+  namespace: shopgraph
+spec:
+  selector:
+    matchLabels:
+      app: shopgraph-api
+  endpoints:
+    - port: http
+      path: /health
+      interval: 30s

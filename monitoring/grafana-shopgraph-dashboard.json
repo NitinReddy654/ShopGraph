@@ -1,0 +1,54 @@
+{
+  "dashboard": {
+    "title": "ShopGraph Recommendation Platform",
+    "uid": "shopgraph-main",
+    "tags": ["shopgraph", "recommendations"],
+    "timezone": "browser",
+    "panels": [
+      {
+        "title": "Recommendation API Latency",
+        "type": "graph",
+        "gridPos": { "h": 8, "w": 12, "x": 0, "y": 0 },
+        "targets": [{ "expr": "histogram_quantile(0.95, rate(http_request_duration_seconds_bucket[5m]))", "legendFormat": "p95 latency" }]
+      },
+      {
+        "title": "Kafka Consumer Lag",
+        "type": "graph",
+        "gridPos": { "h": 8, "w": 12, "x": 12, "y": 0 },
+        "targets": [{ "expr": "kafka_consumer_lag", "legendFormat": "consumer lag" }]
+      },
+      {
+        "title": "Recommendation Quality - Recall@10",
+        "type": "stat",
+        "gridPos": { "h": 4, "w": 6, "x": 0, "y": 8 },
+        "targets": [{ "expr": "shopgraph_recall_at_10", "legendFormat": "Recall@10" }]
+      },
+      {
+        "title": "Recommendation Quality - NDCG@10",
+        "type": "stat",
+        "gridPos": { "h": 4, "w": 6, "x": 6, "y": 8 },
+        "targets": [{ "expr": "shopgraph_ndcg_at_10", "legendFormat": "NDCG@10" }]
+      },
+      {
+        "title": "Pipeline Health",
+        "type": "table",
+        "gridPos": { "h": 8, "w": 12, "x": 12, "y": 8 },
+        "targets": [{ "expr": "up", "legendFormat": "{{ job }}" }]
+      },
+      {
+        "title": "Redis Cache Hit Rate",
+        "type": "gauge",
+        "gridPos": { "h": 4, "w": 6, "x": 0, "y": 12 },
+        "targets": [{ "expr": "shopgraph_redis_hit_rate", "legendFormat": "hit rate" }]
+      },
+      {
+        "title": "Model Freshness (hours since last training)",
+        "type": "stat",
+        "gridPos": { "h": 4, "w": 6, "x": 6, "y": 12 },
+        "targets": [{ "expr": "shopgraph_model_age_hours", "legendFormat": "model age" }]
+      }
+    ],
+    "schemaVersion": 38,
+    "version": 1
+  }
+}

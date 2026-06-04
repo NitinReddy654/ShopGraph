@@ -1,0 +1,7 @@
+services:
+  influxdb:
+    profiles: ["lite-disabled"]
+  elasticsearch:
+    profiles: ["lite-disabled"]
+  mlflow:
+    profiles: ["lite-disabled"]

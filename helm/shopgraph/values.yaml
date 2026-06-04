@@ -1,0 +1,80 @@
+global:
+  namespace: shopgraph
+  imageRegistry: ghcr.io
+
+replicaCount: 1
+
+recommendationApi:
+  enabled: true
+  image:
+    repository: shopgraph/recommendation-api
+    tag: latest
+  service:
+    type: ClusterIP
+    port: 80
+  resources:
+    limits:
+      cpu: 500m
+      memory: 512Mi
+
+airflow:
+  enabled: true
+  image:
+    repository: shopgraph/airflow
+    tag: latest
+
+spark:
+  enabled: true
+  master:
+    resources:
+      limits:
+        cpu: 1000m
+        memory: 2Gi
+  worker:
+    replicas: 1
+
+kafka:
+  enabled: true
+  topic: shopgraph.clickstream
+
+postgresql:
+  enabled: true
+  host: postgres
+  port: 5432
+  auth:
+    database: shopgraph_warehouse
+    username: shopgraph_user
+    existingSecret: shopgraph-postgresql-secret
+    connectionStringSecretKey: connection-string
+
+redis:
+  enabled: true
+  host: redis
+  port: 6379
+
+minio:
+  enabled: true
+  auth:
+    rootUser: shopgraph
+    existingSecret: shopgraph-minio-secret
+
+mlflow:
+  enabled: true
+  trackingUri: http://mlflow:5000
+
+elasticsearch:
+  enabled: true
+  url: http://elasticsearch:9200
+
+monitoring:
+  prometheus:
+    enabled: true
+  grafana:
+    enabled: true
+    adminExistingSecret: shopgraph-grafana-secret
+
+snowflake:
+  enabled: false
+  account: ""
+  warehouse: SHOPGRAPH_WH
+  database: SHOPGRAPH_DB

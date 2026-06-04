@@ -1,0 +1,11 @@
+services:
+  zookeeper:
+    image: confluentinc/cp-zookeeper:7.5.0
+  kafka:
+    image: confluentinc/cp-kafka:7.5.0
+  postgres:
+    image: postgres:15
+  redis:
+    image: redis:7-alpine
+  mongodb:
+    image: mongo:6.0.13
